@@ -203,14 +203,23 @@ Mgmt addressing: `172.31.30.<SWITCH_ID>` (e.g. leaf1 → `172.31.30.1`).
 
 ---
 
-## 6. Pitch — traffic testing with Ixia-c + OTG on KNE
+## 6. Traffic testing with Ixia-c + OTG on KNE
 
 Slides: [`OTG_dataplane_testing_slides.pptx`](OTG_dataplane_testing_slides.pptx)
 
-### The ask
+### In short
 
 **Traffic testing with Ixia-c inside KNE, using the OTG framework to generate
-test packets** against **skyos-vs** switches. Make it standard lab infra — not a demo.
+test packets** against **skyos-vs** switches — as standard lab infrastructure.
+
+### How OTG works
+
+1. **Intent** — User creates Flow(s) from the topology and sends them to the
+   **OTG-controller** (snappi / HTTPS).
+2. **OTG-controller** — Delivers that intent: creates the Flow and pushes it to
+   the Ixia-c **port PODs** in the topology namespace (`otg-port-eth1`…).
+3. **Dataplane** — Each port POD sends traffic into its leaf (e.g. leaf1).
+   **skyos-vs** routes/switches per switch config; counters prove the path.
 
 ### Why we needed it
 
@@ -244,11 +253,26 @@ VM → kind cluster → KNE → Ixia-c (uses OTG) + skyos-vs
 - Whole **dataplane + traffic generator** is scalable.
 - Bigger fabric or more TG ports → **buy more compute. That’s it.**
 
-### Checked on this VM
+### How we tested (min-5clos)
+
+Topology shape from [containerlab min-5clos](https://containerlab.dev/lab-examples/min-5clos/) —
+clients replaced by Ixia-c / OTG. Slides include the Clos picture, code snapshot,
+and live counters.
+
+**Run:** continuous ~1000 pps `c1→c4` (cross-pod via superspine), eBGP on fabric.
+
+| Node | What we saw |
+|---|---|
+| **leaf1** `Ethernet0` (OTG) | ~**987 pps** RX, RX_OK ≈ 13M |
+| **spine1** uplink | TX_OK ≈ 13M toward superspine |
+| **superspine1** | ~**992 pps** on the cross-pod path |
+| **OTG flow** | tx 13,014,351 / rx 13,014,348 / **lost 3** |
+
+### Checked on sonicvs2-kne (platform)
 
 - Ixia-c controller + 4 port pods Running; OTG `set_config` OK
 - API: `https://172.18.0.50:8443`
-- Switch image in topo today may still be tagged `supersonic-vs` locally; product name in the pitch is **skyos-vs**
+- Switch image name in docs/slides: **skyos-vs**
 
 ---
 
