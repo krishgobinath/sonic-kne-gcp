@@ -203,65 +203,52 @@ Mgmt addressing: `172.31.30.<SWITCH_ID>` (e.g. leaf1 → `172.31.30.1`).
 
 ---
 
-## 6. OTG — sending test traffic (simple view)
+## 6. Pitch — traffic testing with Ixia-c + OTG on KNE
 
 Slides: [`OTG_dataplane_testing_slides.pptx`](OTG_dataplane_testing_slides.pptx)
-(HTML copy: [`OTG_dataplane_testing_slides.html`](OTG_dataplane_testing_slides.html))
 
-### In one sentence
+### The ask
 
-**OTG is a software traffic generator** in our Kubernetes lab. We use a Python
-script to send packets into the fabric and see if they come out.
+**Traffic testing with Ixia-c inside KNE, using the OTG framework to generate
+test packets** against **skyos-vs** switches. Make it standard lab infra — not a demo.
 
-| Name | Plain meaning |
-|---|---|
-| OTG | Common API for traffic tools |
-| Ixia-c | The software TG we run as pods |
-| snappi | Python library that talks to it |
+### Why we needed it
 
-Good for: “does the path work? any loss?”  
-Not for: full line-rate hardware performance.
+- SSH / BGP “looks fine” is not a dataplane proof.
+- **Scapy (and one-off scripts) cannot keep up** for multi-port, long-running,
+  counter-clean fabric validation.
+- We need a real traffic product next to the switches, driven by one API (OTG / snappi).
 
-### How it is set up here
+### The stack (picture in the pptx)
 
 ```text
-Topology file says: “add otg with 4 ports”
-        │
-        ▼
-  otg-controller   ← we call https://172.18.0.50:8443
-        │
-        ▼
-  otg-port-eth1 … eth4   (send / receive)
-        │
-        ▼  virtual cables
-  leaf1 … leaf4
+┌─────────────────────────────────────────────┐
+│  GCP VM   (compute)                         │
+│  ┌───────────────────────────────────────┐  │
+│  │  kind cluster                         │  │
+│  │  ┌─────────────────────────────────┐  │  │
+│  │  │  KNE  (topo + meshnet + ops)    │  │  │
+│  │  │                                 │  │  │
+│  │  │  skyos-vs switches  │  Ixia-c   │  │  │
+│  │  │  (Clos under test)  │  (OTG)    │  │  │
+│  │  └─────────────────────────────────┘  │  │
+│  └───────────────────────────────────────┘  │
+└─────────────────────────────────────────────┘
+
+VM → kind cluster → KNE → Ixia-c (uses OTG) + skyos-vs
 ```
 
-There is no pod named `otg` — you get **1 controller + 4 port pods**.
+### Infra model — it’s compute
 
-### How a test runs
+- This is a **change to existing KNE**, not a new island.
+- Whole **dataplane + traffic generator** is scalable.
+- Bigger fabric or more TG ports → **buy more compute. That’s it.**
 
-1. Script defines ports and flows (`eth1`, `eth2`, …).
-2. Script pushes config to the controller and starts traffic.
-3. Packets go: OTG port → leaf → spine → leaf → other OTG port.
-4. Script reads TX / RX / loss.
+### Checked on this VM
 
-Tip: in the script, port name is `eth1` (topology name), not the `172.18.0.x` address.
-
-### Why we care for infra
-
-- New switch image → send traffic → know if forwarding still works.
-- Fabric + traffic both in files → rebuild the lab the same way every time.
-- No need to book hardware TG for everyday checks.
-- Same scripts can later drive real hardware TG if needed.
-
-Limit: speed is capped by the VM and virtual links. Use this to prove correctness first.
-
-### Checked on sonicvs2-kne
-
-- Controller + 4 port pods are Running
-- snappi config with `eth1`–`eth4` works
+- Ixia-c controller + 4 port pods Running; OTG `set_config` OK
 - API: `https://172.18.0.50:8443`
+- Switch image in topo today may still be tagged `supersonic-vs` locally; product name in the pitch is **skyos-vs**
 
 ---
 

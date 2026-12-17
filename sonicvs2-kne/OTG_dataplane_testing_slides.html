@@ -2,205 +2,163 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OTG — sending test traffic</title>
+  <title>Ixia-c + OTG on KNE — pitch</title>
   <style>
-    :root {
-      --ink: #1a1a1a; --muted: #4a5568; --line: #d0d7de; --panel: #f4f6f8;
-      --accent: #0b5cab; --soft: #e8f1fb; --pad: clamp(2rem, 5vw, 4rem);
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #e8eaed; color: var(--ink);
-      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
-    .deck { height: 100%; display: grid; place-items: center; padding: 1rem; }
-    .slide { display: none; width: min(1120px, 96vw); aspect-ratio: 16/9; background: #fff;
-      border: 1px solid var(--line); padding: var(--pad); position: relative; flex-direction: column; }
-    .slide.active { display: flex; }
-    h1 { margin: 0 0 .6rem; font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 650; line-height: 1.15; }
-    h2 { margin: 0 0 1rem; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 650; color: var(--accent);
-      border-bottom: 3px solid var(--accent); padding-bottom: .4rem; display: inline-block; }
-    .subtitle { font-size: clamp(1.05rem, 1.7vw, 1.3rem); color: var(--muted); margin: 0 0 1.2rem; line-height: 1.4; }
-    .footer { position: absolute; left: var(--pad); right: var(--pad); bottom: 1.1rem;
-      display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted);
-      border-top: 1px solid var(--line); padding-top: .55rem; }
-    ul.bullets { margin: .3rem 0 0; padding-left: 1.2rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.5; }
-    ul.bullets li { margin: .5rem 0; }
-    ul.bullets strong { color: var(--accent); }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; flex: 1; }
-    .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }
-    .card { background: var(--panel); border: 1px solid var(--line); padding: .9rem 1rem; }
-    .card h3 { margin: 0 0 .5rem; color: var(--accent); font-size: 1.1rem; }
-    .card li { margin: .35rem 0; font-size: .98rem; line-height: 1.4; }
-    .card ul { margin: 0; padding-left: 1.1rem; }
-    .flow { display: flex; flex-direction: column; gap: .4rem; }
-    .box { border: 1.5px solid var(--accent); background: var(--soft); padding: .55rem .75rem; font-size: .95rem; }
-    .box.n { border-color: #8a94a6; background: var(--panel); }
-    .box .t { font-weight: 650; color: var(--accent); display: block; }
-    .box.n .t { color: var(--ink); }
-    .arrow { text-align: center; color: var(--muted); font-size: .85rem; }
-    .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
-    .p { border: 1px solid var(--line); background: var(--panel); padding: .7rem .5rem; text-align: center; font-size: .9rem; }
-    .p .n { display: block; font-weight: 650; color: var(--accent); margin-bottom: .25rem; font-size: 1rem; }
-    .topo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .95rem; line-height: 1.4;
-      background: #111827; color: #e5e7eb; padding: .9rem 1rem; white-space: pre; }
-    .tag { display: inline-block; background: var(--accent); color: #fff; font-size: .75rem; font-weight: 650;
-      padding: .2rem .5rem; margin-bottom: .8rem; }
-    .cta { background: var(--soft); border: 1.5px solid var(--accent); padding: .85rem 1rem; margin-top: .8rem; }
-    .cta strong { color: var(--accent); }
-    .nav { position: fixed; bottom: .75rem; right: 1rem; display: flex; gap: .4rem; }
-    .nav button { border: 1px solid var(--line); background: #fff; padding: .35rem .7rem; font: inherit; cursor: pointer; }
-    .hint { position: fixed; bottom: .85rem; left: 1rem; font-size: .75rem; color: var(--muted); }
-    @media (max-width: 800px) {
-      .slide { aspect-ratio: auto; min-height: 70vh; }
-      .two, .three, .pipe { grid-template-columns: 1fr; }
-    }
+    :root { --ink:#1a1a1a; --muted:#4a5568; --line:#d0d7de; --panel:#f4f6f8;
+      --accent:#0b5cab; --soft:#e8f1fb; --dark:#0f172a; --green:#0f7b4a; --red:#b42318; --pad:clamp(2rem,5vw,4rem); }
+    *{box-sizing:border-box} html,body{margin:0;height:100%;background:#e8eaed;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+    .deck{height:100%;display:grid;place-items:center;padding:1rem}
+    .slide{display:none;width:min(1120px,96vw);aspect-ratio:16/9;background:#fff;border:1px solid var(--line);padding:var(--pad);position:relative;flex-direction:column}
+    .slide.active{display:flex}.slide.dark{background:var(--dark);color:#fff;border:none}
+    h1{margin:0;font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.15;font-weight:650}
+    h2{margin:0 0 1rem;font-size:clamp(1.4rem,2.4vw,1.9rem);color:var(--accent);border-bottom:3px solid var(--accent);padding-bottom:.35rem;display:inline-block}
+    .slide.dark h1{color:#fff}.eyebrow{color:#7dd3fc;font-weight:650;font-size:.85rem;margin-bottom:.8rem;letter-spacing:.04em}
+    .sub{color:#cbd5e1;font-size:1.15rem;margin-top:1rem;line-height:1.45}.sub2{color:#94a3b8;margin-top:1.2rem}
+    .footer{position:absolute;left:var(--pad);right:var(--pad);bottom:1rem;display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.5rem}
+    .slide.dark .footer{border-color:#334155;color:#64748b}
+    ul{margin:.4rem 0 0;padding-left:1.2rem;font-size:1.15rem;line-height:1.5} li{margin:.45rem 0} strong{color:var(--accent)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem;flex:1}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+    .card{background:var(--panel);border:1px solid var(--line);padding:.9rem 1rem}.card h3{margin:0 0 .5rem;font-size:1.1rem}
+    .card.bad h3{color:var(--red)}.card.good h3{color:var(--green)}.card ul{font-size:.98rem;margin:0;padding-left:1.1rem}
+    .nest{border:2px solid var(--accent);background:#eff6ff;padding:.75rem;flex:1;display:flex;flex-direction:column;gap:.55rem}
+    .nest2{border:1.5px solid #64748b;background:#fff;padding:.65rem;flex:1;display:flex;flex-direction:column;gap:.5rem}
+    .nest3{border:1.5px solid #94a3b8;background:var(--panel);padding:.65rem;flex:1;display:flex;flex-direction:column;gap:.55rem}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+    .box{border:1.5px solid var(--accent);background:var(--soft);padding:.7rem}.box.g{border-color:var(--green);background:#ecfdf5}
+    .box .t{font-weight:650;display:block;margin-bottom:.25rem}.box.g .t{color:var(--green)}.lbl{font-weight:650;color:var(--accent);font-size:.95rem}
+    .chain{text-align:center;font-weight:650;margin-top:.4rem;font-size:1.05rem}
+    .pills{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+    .pill{background:var(--accent);color:#fff;padding:.45rem .7rem;font-weight:650;font-size:.9rem;border-radius:.35rem}
+    .nav{position:fixed;bottom:.75rem;right:1rem;display:flex;gap:.4rem}
+    .nav button{border:1px solid var(--line);background:#fff;padding:.35rem .7rem;font:inherit;cursor:pointer}
+    .hint{position:fixed;bottom:.85rem;left:1rem;font-size:.75rem;color:var(--muted)}
   </style>
 </head>
 <body>
 <div class="deck">
 
-<section class="slide active">
-  <span class="tag">Traffic testing</span>
-  <h1>Sending test traffic through<br/>our SONiC lab</h1>
-  <p class="subtitle">OTG = software traffic generator.<br/>We use it to check that packets really move through the switches.</p>
-  <p class="subtitle" style="margin-top:auto">Lab: sonicvs2-kne · Fabric: min-5clos</p>
-  <div class="footer"><span>OTG on KNE</span><span>1 / 7</span></div>
+<section class="slide dark active">
+  <div class="eyebrow">SELL THE LAB, NOT THE JARGON</div>
+  <h1>Traffic testing with Ixia-c inside KNE<br/>using the OTG framework</h1>
+  <p class="sub">Generate real test packets against skyos-vs switches —<br/>in the same Kubernetes fabric you already run.</p>
+  <p class="sub2">Scalable dataplane + traffic generator = more compute. That’s the model.</p>
+  <div class="footer"><span>Ixia-c · OTG · KNE · skyos-vs</span><span>1 / 7</span></div>
 </section>
 
 <section class="slide">
-  <h2>Agenda</h2>
-  <ul class="bullets">
-    <li>What problem are we solving?</li>
-    <li>What is OTG, in plain words?</li>
-    <li>How it shows up in our Kubernetes lab</li>
-    <li>How we start and stop traffic (Python)</li>
-    <li>How packets flow through the fabric</li>
-    <li>Why this helps us build and test infrastructure</li>
+  <h2>The pitch</h2>
+  <ul>
+    <li><strong>Traffic testing</strong> with Ixia-c inside KNE — OTG to generate test packets</li>
+    <li><strong>Why now</strong> — Scapy (and ad-hoc scripts) cannot keep up with fabric-scale validation</li>
+    <li><strong>The model</strong> — treat this as infra on top of existing KNE, not a one-off demo</li>
+    <li><strong>The scaling rule</strong> — whole dataplane + traffic generator scales with compute. That’s it.</li>
+    <li><strong>The image</strong> — switches run skyos-vs in the lab</li>
   </ul>
-  <div class="footer"><span>OTG on KNE</span><span>2 / 7</span></div>
+  <div class="footer"><span>Traffic testing · Ixia-c + OTG on KNE</span><span>2 / 7</span></div>
 </section>
 
 <section class="slide">
-  <h2>The problem</h2>
+  <h2>Why we needed it — Scapy can’t keep up</h2>
   <div class="two">
-    <div class="card"><h3>Without traffic tools</h3><ul>
-      <li>We can SSH and see BGP is up</li>
-      <li>That does not prove packets cross the fabric</li>
-      <li>Hardware traffic gear is hard to put on every cloud VM</li>
-      <li>Ping alone is weak for multi-port tests</li>
+    <div class="card bad"><h3>Scapy / one-off scripts</h3><ul>
+      <li>Fine for a few packets and a debug session</li>
+      <li>Falls over for many ports, long runs, clean counters</li>
+      <li>No standard model for ports / flows / metrics</li>
+      <li>Every engineer invents a slightly different tool</li>
+      <li>Cannot be the gate for every fabric or image change</li>
     </ul></div>
-    <div class="card"><h3>What we want</h3><ul>
-      <li>Send packets in, see packets out</li>
-      <li>Count TX / RX / loss from a simple script</li>
-      <li>Run on the same GCP VM as the lab</li>
-      <li>Reuse the same idea later on real hardware</li>
+    <div class="card good"><h3>Ixia-c + OTG</h3><ul>
+      <li>Built to generate and measure traffic as a product</li>
+      <li>Lives inside KNE next to the switches</li>
+      <li>One Python API: configure → start → count</li>
+      <li>Scales from 2 ports to a Clos of clients</li>
+      <li>Part of lab infrastructure, not a side script</li>
     </ul></div>
   </div>
-  <div class="footer"><span>OTG on KNE</span><span>3 / 7</span></div>
+  <div class="footer"><span>Traffic testing · Ixia-c + OTG on KNE</span><span>3 / 7</span></div>
 </section>
 
 <section class="slide">
-  <h2>What is OTG?</h2>
-  <ul class="bullets">
-    <li><strong>OTG</strong> — common way to talk to traffic tools</li>
-    <li><strong>Ixia-c</strong> — the software tool we run in our lab (as pods)</li>
-    <li><strong>snappi</strong> — small Python library we use to drive it</li>
-    <li><strong>Job</strong> — create ports, start flows, read counters</li>
-    <li><strong>Not for</strong> line-rate silicon tests — good for “does it forward?”</li>
-  </ul>
-  <div class="footer"><span>OTG on KNE</span><span>4 / 7</span></div>
-</section>
-
-<section class="slide">
-  <h2>How it fits in our lab</h2>
-  <div class="two">
-    <div class="flow">
-      <div class="box n"><span class="t">1. Topology file</span>Says: add a traffic box named otg with 4 ports</div>
-      <div class="arrow">▼</div>
-      <div class="box"><span class="t">2. Controller pod</span>Brain of the TG — we talk to it over HTTPS</div>
-      <div class="arrow">▼</div>
-      <div class="box"><span class="t">3. Port pods (eth1–eth4)</span>Each port can send and receive packets</div>
-      <div class="arrow">▼</div>
-      <div class="box n"><span class="t">4. Wired to leaf switches</span>Same as plugging cables — done by meshnet</div>
+  <h2>The stack — one picture</h2>
+  <div class="nest">
+    <div class="lbl">GCP VM (compute)</div>
+    <div class="nest2">
+      <div class="lbl" style="color:var(--ink)">kind cluster</div>
+      <div class="nest3">
+        <div class="lbl" style="color:var(--ink)">KNE (topology + meshnet + operators)</div>
+        <div class="row">
+          <div class="box"><span class="t">skyos-vs switches</span>Leaves / spines / superspines<br/>QEMU dataplane in pods<br/>Clos fabric under test</div>
+          <div class="box g"><span class="t">Ixia-c (uses OTG)</span>Controller + port engines<br/>Generate / receive test packets<br/>Wired into the fabric like clients</div>
+        </div>
+      </div>
     </div>
-    <div class="card"><h3>Remember</h3><ul>
-      <li>No single pod called “otg”</li>
-      <li>You get: 1 controller + 4 port pods</li>
-      <li>API from the VM: https://172.18.0.50:8443</li>
-      <li>We already checked set_config works</li>
-    </ul></div>
   </div>
-  <div class="footer"><span>OTG on KNE</span><span>5 / 7</span></div>
+  <p class="chain">VM → kind cluster → KNE → Ixia-c (OTG) + skyos-vs</p>
+  <div class="footer"><span>Traffic testing · Ixia-c + OTG on KNE</span><span>4 / 7</span></div>
 </section>
 
 <section class="slide">
-  <h2>Using it + where packets go</h2>
-  <div class="pipe">
-    <div class="p"><span class="n">Write a script</span>ports + flows in Python</div>
-    <div class="p"><span class="n">Push config</span>to the controller</div>
-    <div class="p"><span class="n">Start traffic</span>ports send packets</div>
-    <div class="p"><span class="n">Read results</span>TX / RX / loss</div>
+  <h2>Model it as infrastructure</h2>
+  <ul>
+    <li><strong>Not a side project</strong> — how we run existing KNE labs</li>
+    <li><strong>Same platform</strong> — kind, meshnet, MetalLB, operators you already deploy</li>
+    <li><strong>Add Ixia-c + OTG</strong> — traffic is first-class in the topology</li>
+  </ul>
+  <div class="three" style="margin-top:1rem">
+    <div class="card"><h3 style="color:var(--accent)">More switches</h3><ul><li>Bigger Clos → more pods</li><li>More QEMU / skyos-vs</li><li>Needs more CPU &amp; RAM</li></ul></div>
+    <div class="card"><h3 style="color:var(--accent)">More traffic ports</h3><ul><li>More Ixia-c port engines</li><li>Higher packet rate</li><li>Needs more CPU</li></ul></div>
+    <div class="card"><h3 style="color:var(--accent)">The only lever</h3><ul><li>Dataplane + TG scale together</li><li>Buy / size compute</li><li>That’s the whole model</li></ul></div>
   </div>
-  <div class="two" style="margin-top:1rem">
-    <div class="topo">   superspine
-       |
-    spines
-       |
-  leaf1 … leaf4
-    |      |
-  eth1 … eth4  ← OTG</div>
-    <div class="card"><h3>In the Clos fabric</h3><ul>
-      <li>OTG ports act like 4 client PCs</li>
-      <li>Each port plugs into one leaf</li>
-      <li>Traffic goes leaf → spine → leaf</li>
-      <li>We check if the path really works</li>
-    </ul></div>
-  </div>
-  <div class="footer"><span>OTG on KNE</span><span>6 / 7</span></div>
+  <div class="footer"><span>Traffic testing · Ixia-c + OTG on KNE</span><span>5 / 7</span></div>
 </section>
 
 <section class="slide">
-  <h2>Why this helps our infrastructure</h2>
-  <div class="three">
-    <div class="card"><h3>Build once</h3><ul>
-      <li>One GCP VM</li>
-      <li>Kubernetes + KNE</li>
-      <li>SONiC switches</li>
-      <li>Traffic tool included</li>
+  <h2>What this unlocks</h2>
+  <div class="pills">
+    <span class="pill">Topology as code</span><span>→</span>
+    <span class="pill">skyos-vs fabric</span><span>→</span>
+    <span class="pill">Ixia-c + OTG</span><span>→</span>
+    <span class="pill">Pass / fail</span>
+  </div>
+  <div class="two">
+    <div class="card"><h3 style="color:var(--accent)">For the platform team</h3><ul>
+      <li>One VM recipe: KNE + skyos-vs + Ixia-c</li>
+      <li>Traffic rides with every fabric bring-up</li>
+      <li>Scale the lab by scaling the machine</li>
+      <li>Same OTG API can later hit hardware</li>
     </ul></div>
-    <div class="card"><h3>Test faster</h3><ul>
-      <li>New switch image?</li>
-      <li>Send traffic, see loss</li>
-      <li>No hardware TG booking</li>
-      <li>Scripts are repeatable</li>
-    </ul></div>
-    <div class="card"><h3>Keep it honest</h3><ul>
-      <li>Not a speed contest</li>
-      <li>VM + virtual links limit rate</li>
-      <li>Great for: does it work?</li>
-      <li>Then use hardware for perf</li>
+    <div class="card"><h3 style="color:var(--accent)">For feature / image owners</h3><ul>
+      <li>New skyos-vs build? Prove packets still cross</li>
+      <li>Routing / ACL / eBPF get a traffic gate</li>
+      <li>Stop treating “BGP looks fine” as success</li>
+      <li>Scapy for debug — OTG is the product path</li>
     </ul></div>
   </div>
-  <div class="cta"><strong>Takeaway:</strong> Fabric in a file + traffic in a script = a lab we can rebuild and trust.</div>
-  <div class="footer"><span>OTG on KNE</span><span>7 / 7</span></div>
+  <div class="footer"><span>Traffic testing · Ixia-c + OTG on KNE</span><span>6 / 7</span></div>
+</section>
+
+<section class="slide dark">
+  <div class="eyebrow">ASK</div>
+  <h1>Make Ixia-c + OTG part of the standard<br/>KNE + skyos-vs lab — not an optional demo.</h1>
+  <p class="sub">1. Traffic testing with Ixia-c in KNE, packets via OTG<br/>
+  2. Because Scapy cannot be the fabric validation story<br/>
+  3. Infra on existing KNE — scale dataplane + TG with compute</p>
+  <p class="sub2" style="font-weight:650;color:#7dd3fc">VM → kind → KNE → Ixia-c (OTG) + skyos-vs</p>
+  <div class="footer"><span></span><span>7 / 7</span></div>
 </section>
 
 </div>
 <div class="hint">← → or Space</div>
-<div class="nav">
-  <button type="button" id="prev">Prev</button>
-  <button type="button" id="next">Next</button>
-</div>
+<div class="nav"><button id="prev" type="button">Prev</button><button id="next" type="button">Next</button></div>
 <script>
-  const slides = [...document.querySelectorAll(".slide")];
-  let i = 0;
-  const show = n => { i = (n + slides.length) % slides.length; slides.forEach((s, idx) => s.classList.toggle("active", idx === i)); };
-  document.getElementById("prev").onclick = () => show(i - 1);
-  document.getElementById("next").onclick = () => show(i + 1);
-  window.addEventListener("keydown", e => {
-    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1); }
-    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
-  });
+const slides=[...document.querySelectorAll(".slide")]; let i=0;
+const show=n=>{i=(n+slides.length)%slides.length;slides.forEach((s,idx)=>s.classList.toggle("active",idx===i))};
+document.getElementById("prev").onclick=()=>show(i-1);
+document.getElementById("next").onclick=()=>show(i+1);
+window.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();show(i+1)}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();show(i-1)}
+});
 </script>
 </body>
 </html>
