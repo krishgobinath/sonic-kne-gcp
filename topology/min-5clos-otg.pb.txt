@@ -1,0 +1,213 @@
+name: "30"
+
+# 5-stage Clos fabric (based on containerlab min-5clos)
+# - 2 PODs: POD1 (leaf1, leaf2 <-> spine1, spine2), POD2 (leaf3, leaf4 <-> spine3, spine4)
+# - 2 Super Spines: superspine1 (spine1, spine3), superspine2 (spine2, spine4)
+# - 4 parallel links between every leaf and each of its spines
+# - 1 Ixia-c (ixiatg-op) node "otg" with 4 ports (eth1..eth4) replacing client1..client4
+#
+# Routing: eBGP (not static). After kne create + setup_routes_on_bm:
+#   python3 configure_bgp_fabric.py    # underlay IPs + BGP; leaves originate client /24s
+#   ~/otg-venv/bin/python otg_bgp_test.py
+# See ADDRESSING_BGP.md for ASN / IP plan.
+
+nodes: {
+  name: "otg"
+  vendor: KEYSIGHT
+  version: "0.0.1-9999"
+}
+
+# --- POD 1 Leaves ---
+nodes: {
+  name: "leaf1"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "1" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+nodes: {
+  name: "leaf2"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "2" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+# --- POD 2 Leaves ---
+nodes: {
+  name: "leaf3"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "3" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+nodes: {
+  name: "leaf4"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "4" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+# --- POD 1 Spines ---
+nodes: {
+  name: "spine1"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "101" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+nodes: {
+  name: "spine2"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "102" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+# --- POD 2 Spines ---
+nodes: {
+  name: "spine3"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "103" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+nodes: {
+  name: "spine4"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "104" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+# --- Super Spines ---
+nodes: {
+  name: "superspine1"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "201" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+nodes: {
+  name: "superspine2"
+  vendor: HOST
+  config: {
+    image: "supersonic-vs:latest"
+    command: "/startup.sh"
+    env: { key: "SWITCH_ID"   value: "202" }
+    env: { key: "TOPO_ID"     value: "30" }
+    env: { key: "MGMT_PREFIX" value: "172.31" }
+  }
+}
+
+# =============================================================================
+# Links: Ixia-c (client1..client4) <-> Leaves
+# =============================================================================
+links: { a_node: "otg" a_int: "eth1" z_node: "leaf1" z_int: "eth1" }
+links: { a_node: "otg" a_int: "eth2" z_node: "leaf2" z_int: "eth1" }
+links: { a_node: "otg" a_int: "eth3" z_node: "leaf3" z_int: "eth1" }
+links: { a_node: "otg" a_int: "eth4" z_node: "leaf4" z_int: "eth1" }
+
+# =============================================================================
+# Links: POD 1 Leaves <-> Spines (4 links per leaf-spine pair)
+# =============================================================================
+# leaf1 <-> spine1
+links: { a_node: "leaf1" a_int: "eth2" z_node: "spine1" z_int: "eth1" }
+links: { a_node: "leaf1" a_int: "eth3" z_node: "spine1" z_int: "eth2" }
+links: { a_node: "leaf1" a_int: "eth4" z_node: "spine1" z_int: "eth3" }
+links: { a_node: "leaf1" a_int: "eth5" z_node: "spine1" z_int: "eth4" }
+
+# leaf1 <-> spine2
+links: { a_node: "leaf1" a_int: "eth6" z_node: "spine2" z_int: "eth1" }
+links: { a_node: "leaf1" a_int: "eth7" z_node: "spine2" z_int: "eth2" }
+links: { a_node: "leaf1" a_int: "eth8" z_node: "spine2" z_int: "eth3" }
+links: { a_node: "leaf1" a_int: "eth9" z_node: "spine2" z_int: "eth4" }
+
+# leaf2 <-> spine1
+links: { a_node: "leaf2" a_int: "eth2" z_node: "spine1" z_int: "eth5" }
+links: { a_node: "leaf2" a_int: "eth3" z_node: "spine1" z_int: "eth6" }
+links: { a_node: "leaf2" a_int: "eth4" z_node: "spine1" z_int: "eth7" }
+links: { a_node: "leaf2" a_int: "eth5" z_node: "spine1" z_int: "eth8" }
+
+# leaf2 <-> spine2
+links: { a_node: "leaf2" a_int: "eth6" z_node: "spine2" z_int: "eth5" }
+links: { a_node: "leaf2" a_int: "eth7" z_node: "spine2" z_int: "eth6" }
+links: { a_node: "leaf2" a_int: "eth8" z_node: "spine2" z_int: "eth7" }
+links: { a_node: "leaf2" a_int: "eth9" z_node: "spine2" z_int: "eth8" }
+
+# =============================================================================
+# Links: POD 2 Leaves <-> Spines (4 links per leaf-spine pair)
+# =============================================================================
+# leaf3 <-> spine3
+links: { a_node: "leaf3" a_int: "eth2" z_node: "spine3" z_int: "eth1" }
+links: { a_node: "leaf3" a_int: "eth3" z_node: "spine3" z_int: "eth2" }
+links: { a_node: "leaf3" a_int: "eth4" z_node: "spine3" z_int: "eth3" }
+links: { a_node: "leaf3" a_int: "eth5" z_node: "spine3" z_int: "eth4" }
+
+# leaf3 <-> spine4
+links: { a_node: "leaf3" a_int: "eth6" z_node: "spine4" z_int: "eth1" }
+links: { a_node: "leaf3" a_int: "eth7" z_node: "spine4" z_int: "eth2" }
+links: { a_node: "leaf3" a_int: "eth8" z_node: "spine4" z_int: "eth3" }
+links: { a_node: "leaf3" a_int: "eth9" z_node: "spine4" z_int: "eth4" }
+
+# leaf4 <-> spine3
+links: { a_node: "leaf4" a_int: "eth2" z_node: "spine3" z_int: "eth5" }
+links: { a_node: "leaf4" a_int: "eth3" z_node: "spine3" z_int: "eth6" }
+links: { a_node: "leaf4" a_int: "eth4" z_node: "spine3" z_int: "eth7" }
+links: { a_node: "leaf4" a_int: "eth5" z_node: "spine3" z_int: "eth8" }
+
+# leaf4 <-> spine4
+links: { a_node: "leaf4" a_int: "eth6" z_node: "spine4" z_int: "eth5" }
+links: { a_node: "leaf4" a_int: "eth7" z_node: "spine4" z_int: "eth6" }
+links: { a_node: "leaf4" a_int: "eth8" z_node: "spine4" z_int: "eth7" }
+links: { a_node: "leaf4" a_int: "eth9" z_node: "spine4" z_int: "eth8" }
+
+# =============================================================================
+# Links: Spines <-> Super Spines
+# =============================================================================
+links: { a_node: "spine1" a_int: "eth9" z_node: "superspine1" z_int: "eth1" }
+links: { a_node: "spine3" a_int: "eth9" z_node: "superspine1" z_int: "eth2" }
+links: { a_node: "spine2" a_int: "eth9" z_node: "superspine2" z_int: "eth1" }
+links: { a_node: "spine4" a_int: "eth9" z_node: "superspine2" z_int: "eth2" }
