@@ -203,82 +203,65 @@ Mgmt addressing: `172.31.30.<SWITCH_ID>` (e.g. leaf1 → `172.31.30.1`).
 
 ---
 
-## 6. How OTG works (and why it matters for dataplane infra)
+## 6. OTG — sending test traffic (simple view)
 
-Slides (NANOG-style, 16:9, 7 slides):
-- **PowerPoint:** [`OTG_dataplane_testing_slides.pptx`](OTG_dataplane_testing_slides.pptx)
-- HTML alternate: [`OTG_dataplane_testing_slides.html`](OTG_dataplane_testing_slides.html)
+Slides: [`OTG_dataplane_testing_slides.pptx`](OTG_dataplane_testing_slides.pptx)
+(HTML copy: [`OTG_dataplane_testing_slides.html`](OTG_dataplane_testing_slides.html))
 
-Style reference: [NANOG95 SONiC-VPP](https://storage.googleapis.com/site-media-prod/meetings/NANOG95/5510/20251025_Venkat_Sonic-Vpp_-_v1.pdf)
-(title → agenda → architecture → value → call to action).
+### In one sentence
 
-### What OTG is
+**OTG is a software traffic generator** in our Kubernetes lab. We use a Python
+script to send packets into the fabric and see if they come out.
 
-**Open Traffic Generator (OTG)** is a vendor-neutral model for traffic ports, devices,
-flows, and metrics. On this lab we run the **Ixia-c / KENG** software implementation
-that KNE understands as `vendor: KEYSIGHT`. Tests drive it with **snappi** (Python)
-against the controller HTTPS API.
+| Name | Plain meaning |
+|---|---|
+| OTG | Common API for traffic tools |
+| Ixia-c | The software TG we run as pods |
+| snappi | Python library that talks to it |
 
-It is meant for **functional dataplane checks** (reachability, loss, counters) on a
-GCP / kind host — not silicon line-rate. Same API shape can later target hardware TG.
+Good for: “does the path work? any loss?”  
+Not for: full line-rate hardware performance.
 
-### How it is deployed in KNE
+### How it is set up here
 
 ```text
-min-5clos-otg.pb.txt
-  nodes { name: "otg"  vendor: KEYSIGHT ... }
+Topology file says: “add otg with 4 ports”
         │
-        ▼  ixiatg-op / KENG operator
-  ┌─────────────────┐     ┌──────────────────────────┐
-  │ otg-controller  │────▶│ MetalLB https://…:8443   │  snappi set_config
-  │ + otg-gnmi      │     └──────────────────────────┘
-  └────────┬────────┘
-           │ cluster DNS → *.svc.cluster.local
-           ▼
-  otg-port-eth1 .. eth4   (traffic-engine + protocol-engine)
-           │
-           ▼  meshnet veth
-  leaf1..leaf4 eth1       (SONiC VS pods)
+        ▼
+  otg-controller   ← we call https://172.18.0.50:8443
+        │
+        ▼
+  otg-port-eth1 … eth4   (send / receive)
+        │
+        ▼  virtual cables
+  leaf1 … leaf4
 ```
 
-There is **no** pod named `otg`. The IxiaTG CR expands into controller + port pods.
+There is no pod named `otg` — you get **1 controller + 4 port pods**.
 
-| Piece | Role |
-|---|---|
-| Topology `KEYSIGHT` node | Declares ports (`eth1`…`eth4`) |
-| **ixiatg-op** | Creates Deployments / Services from the CR |
-| **MetalLB** | Publishes controller/port LBs on `172.18.0.x` (VM-local) |
-| **meshnet** | Cables OTG ports into leaves like any other link |
-| **CoreDNS + br_netfilter** | Controller must resolve port Services by name |
+### How a test runs
 
-### Control path vs data path
+1. Script defines ports and flows (`eth1`, `eth2`, …).
+2. Script pushes config to the controller and starts traffic.
+3. Packets go: OTG port → leaf → spine → leaf → other OTG port.
+4. Script reads TX / RX / loss.
 
-1. **Control:** on the VM, snappi → `https://172.18.0.50:8443` → controller maps
-   location names (`eth1`, …) to port pods → engines arm TX/RX.
-2. **Data:** frames leave `otg-port-ethN`, cross meshnet into `leafN`, then through
-   the Clos (eBGP or static). Flow metrics come back via the API; switch counters
-   via SONiC CLI.
+Tip: in the script, port name is `eth1` (topology name), not the `172.18.0.x` address.
 
-Port `location` in snappi must be the **topology interface name**, not the LB IP.
+### Why we care for infra
 
-### How this helps build infrastructure with dataplane testing
+- New switch image → send traffic → know if forwarding still works.
+- Fabric + traffic both in files → rebuild the lab the same way every time.
+- No need to book hardware TG for everyday checks.
+- Same scripts can later drive real hardware TG if needed.
 
-| Infra layer | OTG contribution |
-|---|---|
-| **VS image bring-up** | Prove a new `supersonic-vs` image forwards edge↔edge, not only boots |
-| **Fabric as code** | Clos in `pb.txt` + traffic in snappi scripts → repeatable lab / CI gate |
-| **Feature development** | ACL, eBPF, routing, ECMP — inject traffic without booking hardware TG |
-| **API continuity** | snappi stays useful if you later move the same tests to hardware OTG |
-| **Cost / elasticity** | Nested-virt GCP VM + kind replaces a fixed TG rack for functional tests |
+Limit: speed is capped by the VM and virtual links. Use this to prove correctness first.
 
-**Limits to design for:** throughput and latency are bounded by veth + QEMU + VM CPU.
-Use OTG here as a **dataplane gate** (does it forward? any loss?), not a perf bench.
+### Checked on sonicvs2-kne
 
-### Verified on sonicvs2-kne
-
-- IxiaTG `otg` state `DEPLOYED`; controller + 4 port pods Running
-- `GET /config` → 200; snappi `set_config` with `eth1`–`eth4` OK
-- Endpoint: `https://172.18.0.50:8443`
+- Controller + 4 port pods are Running
+- snappi config with `eth1`–`eth4` works
+- API: `https://172.18.0.50:8443`
 
 ---
 
